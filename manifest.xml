@@ -3,15 +3,15 @@
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
   xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0" xsi:type="MailApp">
-  <Id>014b6293-d360-4090-8b81-1afe4d19f059</Id>
+  <Id>e72374e5-dbbd-4267-9bc3-1f6f7df86bc2</Id>
   <Version>1.0.0.0</Version>
-  <ProviderName>Local Test</ProviderName>
+  <ProviderName>Personal Prototype</ProviderName>
   <DefaultLocale>zh-CN</DefaultLocale>
-  <DisplayName DefaultValue="Hello Outlook 测试"/>
-  <Description DefaultValue="静态 Hello 测试加载项，不读取、不修改、不发送邮件。"/>
+  <DisplayName DefaultValue="个人邮件助手"/>
+  <Description DefaultValue="个人版邮件回复助手：仅在用户点击时读取当前邮件，生成可编辑的回复建议；不自动发送。"/>
   <IconUrl DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-64.png"/>
-  <SupportUrl DefaultValue="https://rickymiao1999.github.io/outlook-hello/taskpane.html"/>
+  <SupportUrl DefaultValue="https://rickymiao1999.github.io/outlook-hello/assistant.html"/>
   <Hosts>
     <Host Name="Mailbox"/>
   </Hosts>
@@ -23,14 +23,14 @@
   <FormSettings>
     <Form xsi:type="ItemRead">
       <DesktopSettings>
-        <SourceLocation DefaultValue="https://rickymiao1999.github.io/outlook-hello/taskpane.html"/>
-        <RequestedHeight>250</RequestedHeight>
+        <SourceLocation DefaultValue="https://rickymiao1999.github.io/outlook-hello/assistant.html"/>
+        <RequestedHeight>520</RequestedHeight>
       </DesktopSettings>
     </Form>
   </FormSettings>
   <Permissions>ReadItem</Permissions>
   <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
-  <DisableEntityHighlighting>false</DisableEntityHighlighting>
+  <DisableEntityHighlighting>true</DisableEntityHighlighting>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Requirements>
       <bt:Sets DefaultMinVersion="1.3">
@@ -42,13 +42,13 @@
         <DesktopFormFactor>
           <ExtensionPoint xsi:type="MessageReadCommandSurface">
             <OfficeTab id="TabDefault">
-              <Group id="helloTestGroup">
-                <Label resid="CommandsGroup.Label"/>
-                <Control xsi:type="Button" id="helloTestButton">
-                  <Label resid="HelloButton.Label"/>
+              <Group id="personalMailAssistantGroup">
+                <Label resid="MailAssistant.Group.Label"/>
+                <Control xsi:type="Button" id="personalMailAssistantButton">
+                  <Label resid="MailAssistant.Button.Label"/>
                   <Supertip>
-                    <Title resid="HelloButton.SupertipTitle"/>
-                    <Description resid="HelloButton.SupertipText"/>
+                    <Title resid="MailAssistant.Button.Title"/>
+                    <Description resid="MailAssistant.Button.Tip"/>
                   </Supertip>
                   <Icon>
                     <bt:Image size="16" resid="Icon.16x16"/>
@@ -72,15 +72,15 @@
         <bt:Image id="Icon.80x80" DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://rickymiao1999.github.io/outlook-hello/taskpane.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://rickymiao1999.github.io/outlook-hello/assistant.html"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="CommandsGroup.Label" DefaultValue="Hello 测试"/>
-        <bt:String id="HelloButton.Label" DefaultValue="Hello 测试"/>
-        <bt:String id="HelloButton.SupertipTitle" DefaultValue="Hello 测试"/>
+        <bt:String id="MailAssistant.Group.Label" DefaultValue="邮件助手"/>
+        <bt:String id="MailAssistant.Button.Label" DefaultValue="写回复"/>
+        <bt:String id="MailAssistant.Button.Title" DefaultValue="个人邮件助手"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="HelloButton.SupertipText" DefaultValue="打开静态 Hello 页面；不读取、不发送邮件。"/>
+        <bt:String id="MailAssistant.Button.Tip" DefaultValue="读取当前邮件并生成可编辑的回复建议；不会自动发送。"/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

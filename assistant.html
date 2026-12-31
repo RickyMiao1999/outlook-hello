@@ -148,12 +148,12 @@
       <label for="model">模型</label>
       <input id="model" type="text" list="modelSuggestions" spellcheck="false" autocomplete="off">
       <datalist id="modelSuggestions">
-        <option value="anthropic/claude-sonnet-5.6">高质量商务英语/中文写作（推荐，按用量付费）</option>
-        <option value="qwen/qwen4-35b-a3b">性价比很高，适合日常商务邮件</option>
-        <option value="z-ai/glm-5.3:free">免费测试模型（可能限流，数据条款需自行确认）</option>
-        <option value="google/gemma-4-31b-it:free">免费测试模型</option>
+        <option value="nvidia/nemotron-3-ultra-550b-a55b:free">免费模型（默认，当前账户可用）</option>
+        <option value="nvidia/nemotron-3.5-super-vl:free">免费备用模型</option>
+        <option value="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free">免费备用模型</option>
+        <option value="qwen/qwen4-35b-a3b">质量更稳，需要 OpenRouter 账户有余额</option>
       </datalist>
-      <p id="modelHint" class="hint">默认推荐：高质量写作可用 anthropic/claude-sonnet-5.6；想先零成本试用可选免费模型。模型名称可在部署后随时修改。</p>
+      <p id="modelHint" class="hint">当前新账户没有充值余额，并且受限不能调用 Anthropic/Google/OpenAI 的闭源模型。默认使用免费的 NVIDIA Nemotron 模型，主模型限流时会自动切换备用免费模型；以后充值余额可尝试 qwen/qwen4-35b-a3b。</p>
 
       <label for="apiKey">API Key</label>
       <input id="apiKey" type="password" spellcheck="false" autocomplete="off" placeholder="粘贴你自己的 API Key">

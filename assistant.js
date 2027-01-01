@@ -385,6 +385,41 @@
       .replace(/'/g, '&#39;');
   }
 
+  function openReplyAllDraft(item, htmlBody, onDone) {
+    var finish = typeof onDone === 'function' ? onDone : function () {};
+    if (!item) {
+      finish({ ok: false, message: '当前没有打开的邮件，无法创建回复全部草稿。' });
+      return;
+    }
+    if (typeof item.displayReplyAllFormAsync === 'function') {
+      try {
+        item.displayReplyAllFormAsync({ htmlBody: htmlBody }, function (result) {
+          if (result && result.status === 'succeeded') {
+            finish({ ok: true, mode: 'async' });
+            return;
+          }
+          var detail = result && result.error && result.error.message ? result.error.message : '当前 Outlook 未能打开回复全部草稿。';
+          finish({ ok: false, message: '无法打开回复全部草稿：' + detail });
+        });
+        return;
+      } catch (_) {
+        // Some older clients expose the async name but reject it; try the synchronous reply-all method below.
+      }
+    }
+    if (typeof item.displayReplyAllForm === 'function') {
+      try {
+        item.displayReplyAllForm({ htmlBody: htmlBody });
+        finish({ ok: true, mode: 'sync' });
+        return;
+      } catch (error) {
+        finish({ ok: false, message: '无法打开回复全部草稿：' + ((error && error.message) ? error.message : String(error)) });
+        return;
+      }
+    }
+    // Deliberately do NOT fall back to displayReplyForm: that would silently drop the other To/Cc recipients.
+    finish({ ok: false, message: '当前 Outlook 版本不支持回复全部草稿，请使用“复制回复”，在 Outlook 中点击“全部答复”后粘贴。' });
+  }
+
   function appendStyleExample(existingExamples, email, replyText) {
     var excerpt = truncateText(String((email && email.body) || '').replace(/\s+/g, ' ').trim(), 320).text;
     var subjectPart = truncateText(String((email && email.subject) || '').trim(), 90).text;
@@ -420,6 +455,7 @@
     formatAddressList: formatAddressList,
     formatDate: formatDate,
     resolveOutlookHost: resolveOutlookHost,
+    openReplyAllDraft: openReplyAllDraft,
     escapeHtml: escapeHtml,
     appendStyleExample: appendStyleExample,
     mockReply: mockReply
@@ -746,13 +782,15 @@
     try {
       var OfficeObj = window.Office;
       var item = OfficeObj && OfficeObj.context && OfficeObj.context.mailbox && OfficeObj.context.mailbox.item;
-      if (!item || typeof item.displayReplyForm !== 'function') {
-        setStatus($('status'), '当前 Outlook 版本不支持直接打开回复草稿，请使用“复制回复”手动粘贴。', 'warn');
-        return;
-      }
       var html = '<div style="font-family:Calibri,\'Segoe UI\',sans-serif;font-size:11pt;">' + escapeHtml(text).replace(/\r?\n/g, '<br>') + '</div>';
-      item.displayReplyForm({ htmlBody: html });
-      setStatus($('status'), '已打开回复草稿窗口并填入文本。请检查内容，确认无误后由你手动点击发送。', 'ok');
+      setStatus($('status'), '正在打开回复全部草稿…', null);
+      openReplyAllDraft(item, html, function (result) {
+        if (result.ok) {
+          setStatus($('status'), '已打开“回复全部”草稿窗口：Outlook 会保留原发件人、其余收件人及原抄送人，并填入文本。请检查后由你手动点击发送。', 'ok');
+        } else {
+          setStatus($('status'), result.message + ' 已生成的内容仍在文本框中，可改用“复制回复”。', 'warn');
+        }
+      });
     } catch (error) {
       setStatus($('status'), '无法打开回复草稿：' + ((error && error.message) ? error.message : String(error)) + '。可以改用“复制回复”。', 'err');
     }

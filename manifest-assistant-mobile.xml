@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0" xsi:type="MailApp">
+  <Id>e72374e5-dbbd-4267-9bc3-1f6f7df86bc2</Id>
+  <Version>1.0.1.0</Version>
+  <ProviderName>Personal Prototype</ProviderName>
+  <DefaultLocale>zh-CN</DefaultLocale>
+  <DisplayName DefaultValue="个人邮件助手"/>
+  <Description DefaultValue="个人版邮件回复助手：仅在用户点击时读取当前邮件，生成可编辑的回复建议；不自动发送。"/>
+  <IconUrl DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-64.png"/>
+  <SupportUrl DefaultValue="https://rickymiao1999.github.io/outlook-hello/assistant.html"/>
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://rickymiao1999.github.io/outlook-hello/assistant.html"/>
+        <RequestedHeight>450</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <Permissions>ReadItem</Permissions>
+  <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+  <DisableEntityHighlighting>true</DisableEntityHighlighting>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Requirements>
+      <bt:Sets DefaultMinVersion="1.3">
+        <bt:Set Name="Mailbox"/>
+      </bt:Sets>
+    </Requirements>
+    <Hosts>
+      <Host xsi:type="MailHost">
+        <DesktopFormFactor>
+          <ExtensionPoint xsi:type="MessageReadCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="personalMailAssistantGroup">
+                <Label resid="MailAssistant.Group.Label"/>
+                <Control xsi:type="Button" id="personalMailAssistantButton">
+                  <Label resid="MailAssistant.Button.Label"/>
+                  <Supertip>
+                    <Title resid="MailAssistant.Button.Title"/>
+                    <Description resid="MailAssistant.Button.Tip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16"/>
+                    <bt:Image size="32" resid="Icon.32x32"/>
+                    <bt:Image size="80" resid="Icon.80x80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16x16" DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-16.png"/>
+        <bt:Image id="Icon.32x32" DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-32.png"/>
+        <bt:Image id="Icon.80x80" DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://rickymiao1999.github.io/outlook-hello/assistant.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="MailAssistant.Group.Label" DefaultValue="邮件助手"/>
+        <bt:String id="MailAssistant.Button.Label" DefaultValue="写回复"/>
+        <bt:String id="MailAssistant.Button.Title" DefaultValue="个人邮件助手"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="MailAssistant.Button.Tip" DefaultValue="读取当前邮件并生成可编辑的回复建议；不会自动发送。"/>
+      </bt:LongStrings>
+    </Resources>
+    <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides/1.1" xsi:type="VersionOverridesV1_1">
+      <Requirements>
+        <bt:Sets DefaultMinVersion="1.3">
+          <bt:Set Name="Mailbox"/>
+        </bt:Sets>
+      </Requirements>
+      <Hosts>
+        <Host xsi:type="MailHost">
+          <DesktopFormFactor>
+            <FunctionFile resid="FunctionFile.Url"/>
+            <ExtensionPoint xsi:type="MessageReadCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="personalMailAssistantGroup">
+                  <Label resid="MailAssistant.Group.Label"/>
+                  <Control xsi:type="Button" id="personalMailAssistantButton">
+                    <Label resid="MailAssistant.Button.Label"/>
+                    <Supertip>
+                      <Title resid="MailAssistant.Button.Title"/>
+                      <Description resid="MailAssistant.Button.Tip"/>
+                    </Supertip>
+                    <Icon>
+                      <bt:Image size="16" resid="Icon.16x16"/>
+                      <bt:Image size="32" resid="Icon.32x32"/>
+                      <bt:Image size="80" resid="Icon.80x80"/>
+                    </Icon>
+                    <Action xsi:type="ShowTaskpane">
+                      <SourceLocation resid="Taskpane.Url"/>
+                    </Action>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
+          </DesktopFormFactor>
+          <MobileFormFactor>
+            <FunctionFile resid="FunctionFile.Url"/>
+            <ExtensionPoint xsi:type="MobileMessageReadCommandSurface">
+              <Group id="personalMailAssistantMobileGroup">
+                <Label resid="MailAssistant.Group.Label"/>
+                <Control xsi:type="MobileButton" id="personalMailAssistantMobileButton">
+                  <Label resid="MailAssistant.Button.Label"/>
+                  <Icon xsi:type="bt:MobileIconList">
+                    <bt:Image size="25" scale="1" resid="Icon.25x25"/>
+                    <bt:Image size="25" scale="2" resid="Icon.25x25"/>
+                    <bt:Image size="25" scale="3" resid="Icon.25x25"/>
+                    <bt:Image size="32" scale="1" resid="Icon.32x32"/>
+                    <bt:Image size="32" scale="2" resid="Icon.32x32"/>
+                    <bt:Image size="32" scale="3" resid="Icon.32x32"/>
+                    <bt:Image size="48" scale="1" resid="Icon.48x48"/>
+                    <bt:Image size="48" scale="2" resid="Icon.48x48"/>
+                    <bt:Image size="48" scale="3" resid="Icon.48x48"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </ExtensionPoint>
+          </MobileFormFactor>
+        </Host>
+      </Hosts>
+      <Resources>
+        <bt:Images>
+          <bt:Image id="Icon.16x16" DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-16.png"/>
+          <bt:Image id="Icon.25x25" DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-25.png"/>
+          <bt:Image id="Icon.32x32" DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-32.png"/>
+          <bt:Image id="Icon.48x48" DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-48.png"/>
+          <bt:Image id="Icon.80x80" DefaultValue="https://rickymiao1999.github.io/outlook-hello/icon-80.png"/>
+        </bt:Images>
+        <bt:Urls>
+          <bt:Url id="FunctionFile.Url" DefaultValue="https://rickymiao1999.github.io/outlook-hello/assistant.html"/>
+          <bt:Url id="Taskpane.Url" DefaultValue="https://rickymiao1999.github.io/outlook-hello/assistant.html"/>
+        </bt:Urls>
+        <bt:ShortStrings>
+          <bt:String id="MailAssistant.Group.Label" DefaultValue="邮件助手"/>
+          <bt:String id="MailAssistant.Button.Label" DefaultValue="写回复"/>
+          <bt:String id="MailAssistant.Button.Title" DefaultValue="个人邮件助手"/>
+        </bt:ShortStrings>
+        <bt:LongStrings>
+          <bt:String id="MailAssistant.Button.Tip" DefaultValue="读取当前邮件并生成可编辑的回复建议；不会自动发送。"/>
+        </bt:LongStrings>
+      </Resources>
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>

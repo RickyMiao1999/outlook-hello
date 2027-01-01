@@ -318,6 +318,13 @@
     return host;
   }
 
+  function isMobilePlatform(info, nav) {
+    var platform = info && info.platform ? String(info.platform).toLowerCase() : '';
+    if (platform.indexOf('ios') !== -1 || platform.indexOf('android') !== -1) return true;
+    var ua = nav && nav.userAgent ? String(nav.userAgent) : '';
+    return /iPhone|iPad|iPod|Android/i.test(ua);
+  }
+
   function readCurrentEmail(OfficeObj) {
     return new Promise(function (resolve, reject) {
       var item;
@@ -455,6 +462,7 @@
     formatAddressList: formatAddressList,
     formatDate: formatDate,
     resolveOutlookHost: resolveOutlookHost,
+    isMobilePlatform: isMobilePlatform,
     openReplyAllDraft: openReplyAllDraft,
     escapeHtml: escapeHtml,
     appendStyleExample: appendStyleExample,
@@ -468,6 +476,8 @@
 
   var state = {
     host: null,
+    platform: '',
+    isMobile: false,
     settings: null,
     style: { profile: DEFAULT_STYLE, examples: '' },
     currentEmail: null,
@@ -593,9 +603,21 @@
     var hasText = text.trim().length > 0;
     $('charCount').textContent = hasText ? text.length + ' 字符' : '';
     $('copyReply').disabled = !hasText;
-    $('insertReply').disabled = !hasText;
+    $('insertReply').disabled = !hasText || state.isMobile;
     $('saveExample').disabled = !hasText || !state.currentEmail;
     $('rewrite').disabled = !hasText || !state.currentEmail || state.busy;
+  }
+
+  function applyMobileUi() {
+    var hint = $('draftHint');
+    if (hint) {
+      hint.textContent = state.isMobile
+        ? '手机版 Outlook 不支持由加载项直接打开回复草稿。请点“复制回复”，然后在 Outlook 手机端对这封邮件点“全部答复”并粘贴；仍由你检查后手动发送。API Key、风格规则和示例只保存在这台手机本地，需要单独配置。'
+        : '“放入回复全部草稿”会在 Outlook 中打开“回复全部”窗口并填入文本，保留原发件人、其余收件人和原抄送人的位置（To/Cc 由 Outlook 按回复全部规则自动带出），仍然需要你检查后手动点击发送。若当前 Outlook 版本不支持，会提示你改用“复制回复”并手动点“全部答复”。';
+    }
+    var insertButton = $('insertReply');
+    if (insertButton) insertButton.classList.toggle('hidden', !!state.isMobile);
+    updateReplyState();
   }
 
   function setBusy(busy) {
@@ -779,6 +801,10 @@
   function insertIntoReplyDraft() {
     var text = ($('reply').value || '').trim();
     if (!text) return;
+    if (state.isMobile) {
+      setStatus($('status'), '手机版 Outlook 不支持由加载项打开回复草稿。请点“复制回复”，然后在 Outlook 手机端手动点“全部答复”并粘贴。', 'warn');
+      return;
+    }
     try {
       var OfficeObj = window.Office;
       var item = OfficeObj && OfficeObj.context && OfficeObj.context.mailbox && OfficeObj.context.mailbox.item;
@@ -860,7 +886,8 @@
     state.settings = loadSettings();
     applySettingsToForm(state.settings);
     loadStyle();
-    updateReplyState();
+    state.isMobile = isMobilePlatform(null, window.navigator);
+    applyMobileUi();
     setStatus($('hostStatus'), '正在连接 Outlook…', null);
 
     $('toggleSettings').addEventListener('click', function () {
@@ -913,6 +940,9 @@
     } else {
       function acceptHostInfo(info) {
         state.host = resolveOutlookHost(info, window.Office);
+        state.platform = info && info.platform ? String(info.platform).toLowerCase() : '';
+        state.isMobile = isMobilePlatform(info, window.navigator);
+        applyMobileUi();
         if (state.host === 'outlook') {
           setStatus($('hostStatus'), 'Outlook 已就绪。只读当前邮件，由你点击后才发送给模型。', 'ok');
         } else {

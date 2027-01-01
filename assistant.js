@@ -309,6 +309,15 @@
     return date.toLocaleString('zh-CN', { hour12: false });
   }
 
+  function resolveOutlookHost(info, OfficeObj) {
+    var host = info && info.host ? String(info.host).toLowerCase() : '';
+    if (host === 'outlook') return 'outlook';
+    try {
+      if (OfficeObj && OfficeObj.context && OfficeObj.context.mailbox) return 'outlook';
+    } catch (_) {}
+    return host;
+  }
+
   function readCurrentEmail(OfficeObj) {
     return new Promise(function (resolve, reject) {
       var item;
@@ -410,6 +419,7 @@
     formatAddress: formatAddress,
     formatAddressList: formatAddressList,
     formatDate: formatDate,
+    resolveOutlookHost: resolveOutlookHost,
     escapeHtml: escapeHtml,
     appendStyleExample: appendStyleExample,
     mockReply: mockReply
@@ -579,6 +589,9 @@
   }
 
   async function getEmailForGeneration(config) {
+    if (state.host !== 'outlook') {
+      state.host = resolveOutlookHost(null, window.Office);
+    }
     if (state.host === 'outlook') {
       var email = await readCurrentEmail(Office);
       var limited = truncateText(email.body, MAX_BODY_CHARS);
@@ -860,14 +873,24 @@
     if (typeof Office === 'undefined' || typeof Office.onReady !== 'function') {
       setStatus($('hostStatus'), '未加载 Office.js：请在 Outlook 中打开；浏览器内仅能测试设置或演示模式。', 'warn');
     } else {
-      Office.onReady(function (info) {
-        state.host = info && info.host ? String(info.host).toLowerCase() : '';
+      function acceptHostInfo(info) {
+        state.host = resolveOutlookHost(info, window.Office);
         if (state.host === 'outlook') {
           setStatus($('hostStatus'), 'Outlook 已就绪。只读当前邮件，由你点击后才发送给模型。', 'ok');
         } else {
           setStatus($('hostStatus'), '当前不在 Outlook 邮件宿主中。可配置设置或用演示模式预览界面；读取邮件需在 Outlook 中打开。', 'warn');
         }
-      });
+      }
+      try {
+        Office.onReady(acceptHostInfo);
+      } catch (error) {
+        setStatus($('hostStatus'), 'Office.js 初始化失败：' + ((error && error.message) ? error.message : String(error)), 'err');
+      }
+      // 某些 Outlook 版本/WebView 环境里 onReady 回调可能晚到或缺少 host 字段；
+      // 只要 Office.context.mailbox 可用，也按 Outlook 宿主处理。
+      setTimeout(function () {
+        if (state.host !== 'outlook') acceptHostInfo(null);
+      }, 4000);
     }
   }
 
